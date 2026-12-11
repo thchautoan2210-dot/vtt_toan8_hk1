@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ĐỀ ÔN VÕ TRƯỜNG TOẢN – Toán 8 (HK1)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .katex { font-size: 1.05em; }
+    .katex-display {
+      margin: 0.6rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    table.math-table {
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.875rem;
+      width: auto;
+      max-width: 100%;
+    }
+    table.math-table th, table.math-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.38rem 0.75rem;
+      text-align: center;
+    }
+    table.math-table th {
+      background-color: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER TỐI GIẢN -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-indigo-700 uppercase">
+          ĐỀ ÔN VÕ TRƯỜNG TOẢN
+        </h1>
+        <p id="header-subtitle" class="text-xs text-slate-500 font-medium">Toán 8 • Đề cương ôn tập Cuối kì I (2026 – 2027) • Phần A: Trắc nghiệm</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Chuyển Phần A (Trắc nghiệm) / Phần B (Tự luận) -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="sec-tab-A" onclick="switchSection('A')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-sm">
+            Phần A: Trắc nghiệm
+          </button>
+          <button id="sec-tab-B" onclick="switchSection('B')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+            Phần B: Tự luận
+          </button>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-indigo-700">
+          Điểm: <span id="header-total-score">0,00</span> / 10
+        </div>
+        <button onclick="toggleScoreModal(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition">
+          Chấm điểm
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NỘI DUNG CHÍNH: HIỆN TỪNG CÂU -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-5">
+
+    <!-- Thanh chọn nhanh câu hỏi -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-slate-500 mb-2.5 px-1">
+        <span id="nav-title" class="font-semibold text-slate-700">Phần A • Trắc nghiệm nhiều lựa chọn (22 câu: Câu 1–13, 15–22)</span>
+        <button onclick="resetCurrentSection()" class="text-rose-600 hover:underline font-medium">Làm lại phần này</button>
+      </div>
+      <div id="question-nav" class="grid grid-cols-7 sm:grid-cols-11 gap-1.5">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
+
+    <!-- Khung hiển thị câu hỏi hiện tại -->
+    <section id="question-card" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <!-- Render bằng JS -->
+    </section>
+
+    <!-- Thanh điều hướng Trước / Sau -->
+    <div class="flex items-center justify-between gap-3 pt-1">
+      <button onclick="goQuestion(currentIndex - 1)" id="btn-prev"
+        class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+        ← Câu trước
+      </button>
+
+      <span id="nav-counter" class="text-sm font-semibold text-slate-500">Câu 1 / 22</span>
+
+      <button onclick="goQuestion(currentIndex + 1)" id="btn-next"
+        class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+        Câu tiếp →
+      </button>
+    </div>
+
+  </main>
+
+  <!-- MODAL BẢNG CHẤM ĐIỂM CHUẨN THÔNG TƯ 22 (TOÁN 8 THCS) -->
+  <div id="score-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Bảng Chấm Điểm – Toán 8 (Chuẩn Thông Tư 22)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Quy đổi thang điểm 10 (Phần A Trắc nghiệm: 3,0đ • Phần B Tự luận: 7,0đ)</p>
+        </div>
+        <button onclick="toggleScoreModal(false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Tổng điểm & Mức đạt -->
+      <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-semibold text-indigo-700 uppercase">Tổng điểm quy đổi</div>
+          <div class="text-3xl font-extrabold text-indigo-700 mt-0.5"><span id="modal-total-score">0,00</span> <span class="text-base font-semibold text-indigo-500">/ 10,00</span></div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-500">Xếp loại (TT 22)</div>
+          <div id="modal-rank" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-700">Chưa đạt</div>
+        </div>
+      </div>
+
+      <!-- Chi tiết 2 phần -->
+      <div class="space-y-2.5 text-sm">
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần A. Trắc nghiệm (22 câu)</div>
+            <div class="text-xs text-slate-500">Đúng <span id="stat-a-count" class="font-semibold text-slate-700">0/22</span> câu • Quy đổi tối đa 3,00 đ</div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-a-score">0,00</span> / 3,00 đ</div>
+        </div>
+
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div>
+            <div class="font-bold text-slate-800">Phần B. Tự luận (14 bài / dạng)</div>
+            <div class="text-xs text-slate-500">Tự chấm 0,50 đ / bài • Quy đổi tối đa 7,00 đ</div>
+          </div>
+          <div class="font-bold text-indigo-700"><span id="stat-b-score">0,00</span> / 7,00 đ</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="resetAllSections(); toggleScoreModal(false);" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+          Xóa toàn bộ bài làm
+        </button>
+        <button onclick="toggleScoreModal(false)" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== PHẦN A: TRẮC NGHIỆM (22 CÂU: 1-13, 15-22) ====================
+    const QUESTIONS_A = [
+      {
+        id: 'A1', code: '1', part: 'mcq', partLabel: 'Phần A • Câu 1',
+        question: 'Biểu thức nào trong các câu sau là đơn thức?',
+        options: ['$x + 2y$.', '$-3x^2y^3$.', '$\\frac{2x}{y}$.', '$x^2 - 1$.'],
+        correctIndex: 1,
+        formulaTitle: 'Đại số 8 – Khái niệm đơn thức',
+        formula: 'Đơn thức là biểu thức đại số chỉ gồm một số, hoặc một biến, hoặc một tích giữa các số và các biến.',
+        solution: '<p>$-3x^2y^3$ là tích của số $-3$ với các biến $x, y$ nâng lên lũy thừa nguyên dương nên là đơn thức. (A, D chứa phép cộng/trừ; C chứa phép chia cho biến $y$). <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 'A2', code: '2', part: 'mcq', partLabel: 'Phần A • Câu 2',
+        question: 'Bậc của đa thức $M = 2x^3y^2 - 5x^4 + 7xy^3 - 2x^3y^2 + 1$ là:',
+        options: ['$5$.', '$4$.', '$3$.', '$7$.'],
+        correctIndex: 1,
+        formulaTitle: 'Đại số 8 – Thu gọn đa thức & Bậc của đa thức',
+        formula: 'Phải thu gọn đa thức trước khi tìm bậc; bậc của đa thức là bậc cao nhất trong các hạng tử của dạng thu gọn.',
+        solution: '<p>Thu gọn đa thức: $M = (2x^3y^2 - 2x^3y^2) - 5x^4 + 7xy^3 + 1 = -5x^4 + 7xy^3 + 1$.</p><p>Các hạng tử $-5x^4$ (bậc $4$), $7xy^3$ (bậc $1+3=4$) và $1$ (bậc $0$) có bậc cao nhất là $4$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 'A3', code: '3', part: 'mcq', partLabel: 'Phần A • Câu 3',
+        question: 'Trong các đa thức sau, đa thức nào là đa thức thu gọn?',
+        options: ['$2x^2y + 3xy - x^2y$.', '$x^3 - 2xy + 5xy + 1$.', '$4x^2y - 3xy^2 + 5x - 1$.', '$3x^2 + 2x^2 - 7y$.'],
+        correctIndex: 2,
+        formulaTitle: 'Đại số 8 – Đa thức thu gọn',
+        formula: 'Đa thức thu gọn là đa thức không chứa hai hạng tử nào đồng dạng.',
+        solution: '<p>$4x^2y - 3xy^2 + 5x - 1$ không còn hạng tử đồng dạng nào. (A có $2x^2y$ và $-x^2y$; B có $-2xy$ và $5xy$; D có $3x^2$ và $2x^2$). <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 'A4', code: '4', part: 'mcq', partLabel: 'Phần A • Câu 4',
+        question: 'Giá trị của đa thức $A = x^2y + x - 1$ tại $x = 2, y = 1$ là:',
+        options: ['$5$.', '$1$.', '$2$.', '$3$.'],
+        correctIndex: 0,
+        formulaTitle: 'Đại số 8 – Giá trị của đa thức',
+        formula: 'Thay giá trị của các biến $x, y$ vào đa thức rồi thực hiện phép tính.',
+        solution: '<p>Thay $x = 2, y = 1$ vào $A$: $A = 2^2 \\cdot 1 + 2 - 1 = 4 + 2 - 1 = 5$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 'A5', code: '5', part: 'mcq', partLabel: 'Phần A • Câu 5',
+        question: 'Điền số thích hợp vào chỗ trống để được hằng đẳng thức đúng: $x^2 - 8x + \\dots = (x - 4)^2$.',
+        options: ['$4$.', '$8$.', '$16$.', '$-16$.'],
+        correctIndex: 2,
+        formulaTitle: 'Hằng đẳng thức đáng nhớ – Bình phương của một hiệu',
+        formula: '$(A - B)^2 = A^2 - 2AB + B^2$',
+        solution: '<p>Ta có $(x - 4)^2 = x^2 - 2\\cdot x\\cdot 4 + 4^2 = x^2 - 8x + 16$. Vậy số cần điền là $16$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 'A6', code: '6', part: 'mcq', partLabel: 'Phần A • Câu 6',
+        question: 'Khẳng định nào sau đây là <strong>Đúng</strong>?',
+        options: [
+          '$x^3 + 1 = (x + 1)(x^2 - x + 1)$.',
+          '$x^3 - y^3 = (x - y)(x^2 - xy + y^2)$.',
+          '$x^3 - 1 = (x - 1)(x^2 - x + 1)$.',
+          '$(y + 1)(y^2 + y - 1) = y^3 + 1$.'
+        ],
+        correctIndex: 0,
+        formulaTitle: 'Hằng đẳng thức – Tổng và hiệu hai lập phương',
+        formula: '$A^3 + B^3 = (A + B)(A^2 - AB + B^2)$ ; $A^3 - B^3 = (A - B)(A^2 + AB + B^2)$',
+        solution: '<p>Áp dụng hằng đẳng thức tổng hai lập phương: $x^3 + 1 = x^3 + 1^3 = (x + 1)(x^2 - x + 1)$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 'A7', code: '7', part: 'mcq', partLabel: 'Phần A • Câu 7',
+        question: 'Viết biểu thức $x^3 - 6x^2 + 12x - 8$ dưới dạng lập phương của một hiệu ta được:',
+        options: ['$(x - 2)^3$.', '$(x + 2)^3$.', '$(x - 4)^3$.', '$(x - 8)^3$.'],
+        correctIndex: 0,
+        formulaTitle: 'Hằng đẳng thức – Lập phương của một hiệu',
+        formula: '$(A - B)^3 = A^3 - 3A^2B + 3AB^2 - B^3$',
+        solution: '<p>$x^3 - 6x^2 + 12x - 8 = x^3 - 3x^2\\cdot 2 + 3x\\cdot 2^2 - 2^3 = (x - 2)^3$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 'A8', code: '8', part: 'mcq', partLabel: 'Phần A • Câu 8',
+        question: 'Phân tích đa thức $8x^3 + 1$ thành nhân tử ta được:',
+        options: ['$(2x + 1)(4x^2 + 2x + 1)$.', '$(2x - 1)(4x^2 + 2x + 1)$.', '$(2x + 1)^3$.', '$(2x + 1)(4x^2 - 2x + 1)$.'],
+        correctIndex: 3,
+        formulaTitle: 'Hằng đẳng thức – Tổng hai lập phương',
+        formula: '$A^3 + B^3 = (A + B)(A^2 - AB + B^2)$',
+        solution: '<p>$8x^3 + 1 = (2x)^3 + 1^3 = (2x + 1)(4x^2 - 2x + 1)$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 'A9', code: '9', part: 'mcq', partLabel: 'Phần A • Câu 9',
+        question: 'Cho tứ giác $ABCD$ có $\\widehat{A} = 100^\\circ, \\widehat{B} = 70^\\circ, \\widehat{D} = 50^\\circ$. Số đo góc $C$ bằng:',
+        options: ['$120^\\circ$.', '$380^\\circ$.', '$220^\\circ$.', '$140^\\circ$.'],
+        correctIndex: 3,
+        formulaTitle: 'Hình học 8 – Tổng các góc của một tứ giác',
+        formula: 'Trong tứ giác $ABCD$: $\\widehat{A} + \\widehat{B} + \\widehat{C} + \\widehat{D} = 360^\\circ$.',
+        solution: '<p>$\\widehat{C} = 360^\\circ - (100^\\circ + 70^\\circ + 50^\\circ) = 140^\\circ$. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 'A10', code: '10', part: 'mcq', partLabel: 'Phần A • Câu 10',
+        question: 'Cho hình thang cân $ABCD$ ($AB \\parallel CD$) có $\\widehat{A} = 100^\\circ$. Số đo góc $C$ bằng:',
+        options: ['$80^\\circ$.', '$260^\\circ$.', '$100^\\circ$.', '$180^\\circ$.'],
+        correctIndex: 0,
+        formulaTitle: 'Hình học 8 – Tính chất hình thang cân',
+        formula: 'Hai góc kề một đáy bằng nhau; hai góc kề một cạnh bên bù nhau (tổng bằng $180^\\circ$).',
+        solution: '<p>Vì $AB \\parallel CD$ nên $\\widehat{D} = 180^\\circ - \\widehat{A} = 80^\\circ$. Do $ABCD$ là hình thang cân nên $\\widehat{C} = \\widehat{D} = 80^\\circ$. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 'A11', code: '11', part: 'mcq', partLabel: 'Phần A • Câu 11',
+        question: 'Chọn câu <strong>sai</strong>? Trong hình bình hành có:',
+        options: [
+          'Các cạnh đối bằng nhau.',
+          'Các góc đối bằng nhau.',
+          'Hai đường chéo cắt nhau tại trung điểm của mỗi đường.',
+          'Hai đường chéo bằng nhau.'
+        ],
+        correctIndex: 3,
+        formulaTitle: 'Hình học 8 – Tính chất hình bình hành',
+        formula: 'Hình bình hành có các cạnh đối bằng nhau, góc đối bằng nhau, hai đường chéo cắt nhau tại trung điểm mỗi đường.',
+        solution: '<p>Hai đường chéo bằng nhau là tính chất của hình chữ nhật (hoặc hình thang cân), không đúng với mọi hình bình hành. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 'A12', code: '12', part: 'mcq', partLabel: 'Phần A • Câu 12',
+        question: 'Chọn câu <strong>sai</strong>. Trong hình thoi:',
+        options: [
+          'Bốn cạnh bằng nhau.',
+          'Hai đường chéo vuông góc với nhau.',
+          'Hai đường chéo là đường phân giác của các góc của hình thoi.',
+          'Hai đường chéo bằng nhau.'
+        ],
+        correctIndex: 3,
+        formulaTitle: 'Hình học 8 – Tính chất hình thoi',
+        formula: 'Hình thoi có $4$ cạnh bằng nhau, hai đường chéo vuông góc và là phân giác các góc (nhưng không nhất thiết bằng nhau).',
+        solution: '<p>Hai đường chéo của hình thoi chỉ bằng nhau khi hình thoi đó là hình vuông. <strong>→ Chọn D.</strong></p>'
+      },
+      {
+        id: 'A13', code: '13', part: 'mcq', partLabel: 'Phần A • Câu 13',
+        question: 'Cho tam giác $ABC$ vuông tại $A$ có $BC = 10\\text{ cm}$, $AM$ là đường trung tuyến ($M \\in BC$). Độ dài đoạn thẳng $AM$ là:',
+        options: ['$10\\text{ cm}$.', '$20\\text{ cm}$.', '$5\\text{ cm}$.', '$2,5\\text{ cm}$.'],
+        correctIndex: 2,
+        formulaTitle: 'Hình học 8 – Trung tuyến ứng với cạnh huyền',
+        formula: 'Trong tam giác vuông, đường trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền: $AM = \\frac{1}{2}BC$.',
+        solution: '<p>$AM = \\frac{1}{2}BC = \\frac{10}{2} = 5\\text{ (cm)}$. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 'A15', code: '15', part: 'mcq', partLabel: 'Phần A • Câu 15 (Đề gốc bỏ qua Câu 14)',
+        question: `Cho hình vẽ sau. Đoạn thẳng nào <strong>không phải</strong> là đường trung bình của $\\triangle DEF$?
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 220 155" class="w-56 h-40 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Tam giác DEF: D(68,18), E(28,132), F(192,132) -->
+              <!-- Trung điểm A(48,75), B(130,75), C(110,132) -->
+              <polygon points="68,18 28,132 192,132" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+              <line x1="48" y1="75" x2="130" y2="75" stroke="#334155" stroke-width="1.5"/>
+              <line x1="48" y1="75" x2="110" y2="132" stroke="#334155" stroke-width="1.5"/>
+              <line x1="130" y1="75" x2="110" y2="132" stroke="#334155" stroke-width="1.5"/>
+              <line x1="68" y1="18" x2="110" y2="132" stroke="#4f46e5" stroke-width="1.6"/>
+              <!-- Kí hiệu trung điểm: 1 gạch trên DE, 2 gạch trên DF, 3 gạch trên EF -->
+              <line x1="54" y1="45" x2="62" y2="48" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="34" y1="102" x2="42" y2="105" stroke="#0f172a" stroke-width="1.3"/>
+              <!-- 2 gạch DF -->
+              <line x1="95" y1="48" x2="101" y2="42" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="98" y1="51" x2="104" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="157" y1="105" x2="163" y2="99" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="160" y1="108" x2="166" y2="102" stroke="#0f172a" stroke-width="1.2"/>
+              <!-- 3 gạch EF -->
+              <line x1="66" y1="128" x2="66" y2="136" stroke="#0f172a" stroke-width="1.1"/>
+              <line x1="70" y1="128" x2="70" y2="136" stroke="#0f172a" stroke-width="1.1"/>
+              <line x1="74" y1="128" x2="74" y2="136" stroke="#0f172a" stroke-width="1.1"/>
+              <line x1="148" y1="128" x2="148" y2="136" stroke="#0f172a" stroke-width="1.1"/>
+              <line x1="152" y1="128" x2="152" y2="136" stroke="#0f172a" stroke-width="1.1"/>
+              <line x1="156" y1="128" x2="156" y2="136" stroke="#0f172a" stroke-width="1.1"/>
+              <!-- Nhãn đỉnh -->
+              <text x="64" y="13" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">D</text>
+              <text x="16" y="140" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">E</text>
+              <text x="196" y="140" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">F</text>
+              <text x="34" y="76" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">A</text>
+              <text x="136" y="75" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">B</text>
+              <text x="106" y="147" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">C</text>
+            </svg>
+          </div>`,
+        options: ['$DC$.', '$AB$.', '$AC$.', '$BC$.'],
+        correctIndex: 0,
+        formulaTitle: 'Hình học 8 – Đường trung bình của tam giác',
+        formula: 'Đường trung bình của tam giác là đoạn thẳng nối trung điểm hai cạnh của tam giác.',
+        solution: '<p>$A, B, C$ là trung điểm $3$ cạnh nên $AB, AC, BC$ là $3$ đường trung bình của $\\triangle DEF$. Còn $DC$ nối đỉnh $D$ với trung điểm $C$ nên là <em>đường trung tuyến</em>. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 'A16', code: '16', part: 'mcq', partLabel: 'Phần A • Câu 16',
+        question: `Tính độ dài $AC$ trong hình vẽ sau:
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 240 130" class="w-64 h-32 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Tam giác ABC: A(28,108), B(206,108), C(162,18), D(112,52) phân giác BD -->
+              <polygon points="28,108 206,108 162,18" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+              <line x1="206" y1="108" x2="112" y2="52" stroke="#4f46e5" stroke-width="1.8"/>
+              <!-- Kí hiệu 2 góc bằng nhau tại B -->
+              <path d="M 184,108 A 22,22 0 0,1 187,96" fill="none" stroke="#4f46e5" stroke-width="1.4"/>
+              <path d="M 189,93 A 22,22 0 0,1 196,87" fill="none" stroke="#4f46e5" stroke-width="1.4"/>
+              <!-- Nhãn -->
+              <text x="15" y="114" font-size="11.5" font-weight="bold" fill="#0f172a">A</text>
+              <text x="212" y="114" font-size="11.5" font-weight="bold" fill="#0f172a">B</text>
+              <text x="160" y="13" font-size="11.5" font-weight="bold" fill="#0f172a">C</text>
+              <text x="103" y="46" font-size="11.5" font-weight="bold" fill="#4f46e5">D</text>
+              <text x="53" y="72" font-size="10.5" font-weight="bold" fill="#334155">5,1</text>
+              <text x="112" y="123" font-size="10.5" font-weight="bold" fill="#334155">8,5</text>
+              <text x="192" y="64" font-size="10.5" font-weight="bold" fill="#334155">5</text>
+            </svg>
+          </div>`,
+        options: ['$3$.', '$8,1$.', '$13,4$.', '$8,7$.'],
+        correctIndex: 1,
+        formulaTitle: 'Hình học 8 – Tính chất đường phân giác của tam giác',
+        formula: 'Trong $\\triangle ABC$, $BD$ là phân giác góc $B \\Rightarrow \\frac{DA}{DC} = \\frac{BA}{BC}$.',
+        solution: '<p>Vì $BD$ là phân giác của $\\widehat{ABC}$ nên $\\frac{DA}{DC} = \\frac{BA}{BC} \\Rightarrow \\frac{5,1}{DC} = \\frac{8,5}{5} = 1,7 \\Rightarrow DC = 3$.</p><p>Vậy $AC = AD + DC = 5,1 + 3 = 8,1$. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 'A17', code: '17', part: 'mcq', partLabel: 'Phần A • Câu 17',
+        question: 'Bạn Lan đứng từ xa và ghi lại xem bạn nào đi sang đường sử dụng cầu vượt khi tan trường. Phương pháp Lan thu thập dữ liệu là:',
+        options: ['Từ nguồn có sẵn.', 'Quan sát.', 'Lập bảng hỏi.', 'Phỏng vấn.'],
+        correctIndex: 1,
+        formulaTitle: 'Thống kê 8 – Các phương pháp thu thập dữ liệu',
+        formula: 'Thu thập trực tiếp gồm: quan sát, làm thí nghiệm, lập bảng hỏi, phỏng vấn.',
+        solution: '<p>Đứng từ xa theo dõi và ghi chép lại hiện tượng là phương pháp <strong>quan sát</strong>. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 'A18', code: '18', part: 'mcq', partLabel: 'Phần A • Câu 18',
+        question: 'Trong các dữ liệu sau, dữ liệu nào là <strong>số liệu rời rạc</strong>?',
+        options: [
+          'Chiều cao (đơn vị: cm) của các bạn học sinh lớp 8A.',
+          'Thời gian (đơn vị: phút) chạy cự li $100\\text{ m}$ của các bạn trong tổ $1$.',
+          'Số quyển sách (đơn vị: quyển) trong cặp của mỗi học sinh lớp 8A.',
+          'Cân nặng (đơn vị: kg) của các vận động viên đội tuyển bơi lội.'
+        ],
+        correctIndex: 2,
+        formulaTitle: 'Thống kê 8 – Dữ liệu rời rạc và dữ liệu liên tục',
+        formula: 'Số liệu rời rạc nhận giá trị đếm được (thường là số tự nhiên); số liệu liên tục đo đạc được (chiều cao, thời gian, cân nặng...).',
+        solution: '<p>Số quyển sách là số đếm (số tự nhiên) nên là số liệu rời rạc. Các phương án A, B, D là số liệu liên tục. <strong>→ Chọn C.</strong></p>'
+      },
+      {
+        id: 'A19', code: '19', part: 'mcq', partLabel: 'Phần A • Câu 19',
+        question: 'Để biểu diễn tỉ lệ phần trăm các loại sách (sách giáo khoa, sách tham khảo, truyện thiếu nhi, sách kĩ năng) so với tổng số sách trong thư viện, loại biểu đồ nào thích hợp nhất?',
+        options: ['Biểu đồ hình quạt tròn.', 'Biểu đồ đoạn thẳng.', 'Biểu đồ cột kép.', 'Biểu đồ tranh.'],
+        correctIndex: 0,
+        formulaTitle: 'Thống kê 8 – Lựa chọn biểu đồ',
+        formula: 'Biểu diễn tỉ lệ phần trăm của từng thành phần trong tổng thể $\\rightarrow$ Biểu đồ hình quạt tròn.',
+        solution: '<p>Biểu đồ hình quạt tròn là thích hợp nhất để biểu diễn cơ cấu tỉ lệ phần trăm. <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 'A20', code: '20', part: 'mcq', partLabel: 'Phần A • Câu 20',
+        question: 'Để biểu diễn sự thay đổi của một đại lượng theo thời gian (ví dụ: lượng mưa trung bình các tháng trong năm của một địa phương), loại biểu đồ nào thích hợp nhất?',
+        options: ['Biểu đồ hình quạt tròn.', 'Biểu đồ đoạn thẳng.', 'Biểu đồ tranh.', 'Biểu đồ cột kép.'],
+        correctIndex: 1,
+        formulaTitle: 'Thống kê 8 – Lựa chọn biểu đồ',
+        formula: 'Biểu diễn xu hướng thay đổi của đại lượng theo thời gian $\\rightarrow$ Biểu đồ đoạn thẳng.',
+        solution: '<p>Biểu đồ đoạn thẳng thể hiện rõ nhất sự tăng giảm của đại lượng theo thời gian. <strong>→ Chọn B.</strong></p>'
+      },
+      {
+        id: 'A21', code: '21', part: 'mcq', partLabel: 'Phần A • Câu 21',
+        question: `Bảng bên dưới thống kê số lượng học sinh tham gia câu lạc bộ của từng lớp, hãy cho biết số liệu của lớp nào <strong>không hợp lí</strong>:
+          <div class="overflow-x-auto"><table class="math-table">
+            <tr><th>Lớp</th><th>Sĩ số</th><th>Số HS đăng ký tham gia CLB</th></tr>
+            <tr><td>8A1</td><td>49</td><td>50</td></tr>
+            <tr><td>8A2</td><td>52</td><td>42</td></tr>
+            <tr><td>8A3</td><td>50</td><td>30</td></tr>
+            <tr><td>8A4</td><td>51</td><td>45</td></tr>
+          </table></div>`,
+        options: ['Lớp 8A1.', 'Lớp 8A2.', 'Lớp 8A3.', 'Lớp 8A4.'],
+        correctIndex: 0,
+        formulaTitle: 'Thống kê 8 – Kiểm tra tính hợp lí của dữ liệu',
+        formula: 'Số học sinh tham gia của một lớp không thể lớn hơn sĩ số của lớp đó.',
+        solution: '<p>Lớp 8A1 có sĩ số $49$ học sinh nhưng số học sinh đăng ký lại là $50$ ($50 > 49$, vô lí). <strong>→ Chọn A.</strong></p>'
+      },
+      {
+        id: 'A22', code: '22', part: 'mcq', partLabel: 'Phần A • Câu 22',
+        question: `Quan sát biểu đồ cột kép biểu diễn số học sinh Nam và Nữ khối 8 tham gia các câu lạc bộ của trường. Câu lạc bộ nào có tổng số học sinh tham gia (gồm cả nam và nữ) nhiều nhất và tổng số học sinh tham gia câu lạc bộ đó là bao nhiêu?
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 320 185" class="w-80 h-48 bg-white border border-slate-200 rounded-xl p-1">
+              <text x="160" y="16" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Số học sinh khối 8 tham gia các câu lạc bộ</text>
+              <text x="14" y="30" font-size="8.5" fill="#475569">Số HS</text>
+              <!-- Trục tung 0 -> 40 (y từ 145 lên 37, 1 đv = 2.7px) -->
+              <g stroke="#e2e8f0" stroke-width="1">
+                <line x1="36" y1="118" x2="305" y2="118"/>
+                <line x1="36" y1="91" x2="305" y2="91"/>
+                <line x1="36" y1="64" x2="305" y2="64"/>
+                <line x1="36" y1="37" x2="305" y2="37"/>
+              </g>
+              <line x1="36" y1="32" x2="36" y2="145" stroke="#334155" stroke-width="1.3"/>
+              <line x1="36" y1="145" x2="305" y2="145" stroke="#334155" stroke-width="1.3"/>
+              <!-- Số trên trục tung -->
+              <g font-size="8.5" fill="#475569" text-anchor="end">
+                <text x="32" y="148">0</text>
+                <text x="32" y="121">10</text>
+                <text x="32" y="94">20</text>
+                <text x="32" y="67">30</text>
+                <text x="32" y="40">40</text>
+              </g>
+              <!-- Bóng đá: Nam 35 (y=50.5, h=94.5), Nữ 10 (y=118, h=27) -->
+              <rect x="48" y="50.5" width="20" height="94.5" fill="#4f46e5"/>
+              <text x="58" y="47" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">35</text>
+              <rect x="70" y="118" width="20" height="27" fill="#93c5fd"/>
+              <text x="80" y="114.5" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">10</text>
+              <text x="69" y="158" text-anchor="middle" font-size="8.5" fill="#0f172a">Bóng đá</text>
+              <!-- Cầu lông: Nam 20 (y=91, h=54), Nữ 28 (y=69.4, h=75.6) -->
+              <rect x="114" y="91" width="20" height="54" fill="#4f46e5"/>
+              <text x="124" y="87.5" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">20</text>
+              <rect x="136" y="69.4" width="20" height="75.6" fill="#93c5fd"/>
+              <text x="146" y="66" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">28</text>
+              <text x="135" y="158" text-anchor="middle" font-size="8.5" fill="#0f172a">Cầu lông</text>
+              <!-- Bơi lội: Nam 25 (y=77.5, h=67.5), Nữ 15 (y=104.5, h=40.5) -->
+              <rect x="180" y="77.5" width="20" height="67.5" fill="#4f46e5"/>
+              <text x="190" y="74" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">25</text>
+              <rect x="202" y="104.5" width="20" height="40.5" fill="#93c5fd"/>
+              <text x="212" y="101" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">15</text>
+              <text x="201" y="158" text-anchor="middle" font-size="8.5" fill="#0f172a">Bơi lội</text>
+              <!-- Cờ vua: Nam 18 (y=96.4, h=48.6), Nữ 22 (y=85.6, h=59.4) -->
+              <rect x="246" y="96.4" width="20" height="48.6" fill="#4f46e5"/>
+              <text x="256" y="93" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">18</text>
+              <rect x="268" y="85.6" width="20" height="59.4" fill="#93c5fd"/>
+              <text x="278" y="82" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#1e293b">22</text>
+              <text x="267" y="158" text-anchor="middle" font-size="8.5" fill="#0f172a">Cờ vua</text>
+              <!-- Chú thích -->
+              <rect x="122" y="168" width="10" height="8" fill="#4f46e5"/>
+              <text x="136" y="175" font-size="8.5" fill="#334155">Nam</text>
+              <rect x="172" y="168" width="10" height="8" fill="#93c5fd"/>
+              <text x="186" y="175" font-size="8.5" fill="#334155">Nữ</text>
+            </svg>
+          </div>`,
+        options: ['Bóng đá; $45$ học sinh.', 'Cầu lông; $48$ học sinh.', 'Bơi lội; $40$ học sinh.', 'Cờ vua; $40$ học sinh.'],
+        correctIndex: 1,
+        formulaTitle: 'Thống kê 8 – Đọc biểu đồ cột kép',
+        formula: 'Tổng số HS của mỗi CLB $=$ Số HS Nam $+$ Số HS Nữ.',
+        solution: '<p>• Bóng đá: $35 + 10 = 45$; <strong>Cầu lông: $20 + 28 = 48$</strong>; Bơi lội: $25 + 15 = 40$; Cờ vua: $18 + 22 = 40$.</p><p>Vậy CLB có nhiều HS tham gia nhất là Cầu lông ($48$ học sinh). <strong>→ Chọn B.</strong></p>'
+      }
+    ];
+
+    // ==================== PHẦN B: TỰ LUẬN (14 MỤC / BÀI) ====================
+    const QUESTIONS_B = [
+      {
+        id: 'B_D1', code: 'D1', part: 'essay', partLabel: 'Phần B • Dạng 1: Thực hiện phép tính (0,50 đ)',
+        question: `Thực hiện phép tính (rút gọn biểu thức):
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-sm sm:text-base">
+            <div><strong>a)</strong> $(6x^2y^2 - 3xy^3) : (-2xy^2) + 5y$</div>
+            <div><strong>b)</strong> $2x(x - 5) - (x - 2)(x + 1)$</div>
+            <div><strong>c)</strong> $(x + 3)^2 + (x + 2)(5 - x)$</div>
+            <div><strong>d)</strong> $(2x - 3)^2 - x(4x - 1)$</div>
+            <div><strong>e)</strong> $(3x + 1)^2 - (3x - 2)(3x + 2)$</div>
+            <div><strong>f)</strong> $(x - 5)(x + 5) + (x + 3)^2 - 2x$</div>
+            <div><strong>g)</strong> $(2x - y)^2 - (x + y)^2$</div>
+            <div><strong>h)</strong> $(x - 2)(x + 4) - (x + 1)^2$</div>
+            <div class="sm:col-span-2"><strong>i)</strong> $(x - 2y)(x^2 + 2xy + 4y^2) + 8y(y^2 - 3)$</div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2"><em>(Đã lược bỏ 2 dòng in lặp lại câu b và câu c trong bản gốc).</em></p>`,
+        formulaTitle: 'Đại số 8 – Nhân chia đa thức & 7 Hằng đẳng thức đáng nhớ',
+        formula: '$(A \\pm B)^2 = A^2 \\pm 2AB + B^2$ ; $A^2 - B^2 = (A-B)(A+B)$ ; $(A-B)(A^2+AB+B^2) = A^3 - B^3$',
+        solution: `
+          <p><strong>a)</strong> $(6x^2y^2 - 3xy^3) : (-2xy^2) + 5y = -3x + \\frac{3}{2}y + 5y = -3x + \\frac{13}{2}y$.</p>
+          <p><strong>b)</strong> $2x(x - 5) - (x - 2)(x + 1) = (2x^2 - 10x) - (x^2 - x - 2) = x^2 - 9x + 2$.</p>
+          <p><strong>c)</strong> $(x + 3)^2 + (x + 2)(5 - x) = (x^2 + 6x + 9) + (-x^2 + 3x + 10) = 9x + 19$.</p>
+          <p><strong>d)</strong> $(2x - 3)^2 - x(4x - 1) = (4x^2 - 12x + 9) - (4x^2 - x) = -11x + 9$.</p>
+          <p><strong>e)</strong> $(3x + 1)^2 - (3x - 2)(3x + 2) = (9x^2 + 6x + 1) - (9x^2 - 4) = 6x + 5$.</p>
+          <p><strong>f)</strong> $(x - 5)(x + 5) + (x + 3)^2 - 2x = (x^2 - 25) + (x^2 + 6x + 9) - 2x = 2x^2 + 4x - 16$.</p>
+          <p><strong>g)</strong> $(2x - y)^2 - (x + y)^2 = (4x^2 - 4xy + y^2) - (x^2 + 2xy + y^2) = 3x^2 - 6xy$.</p>
+          <p><strong>h)</strong> $(x - 2)(x + 4) - (x + 1)^2 = (x^2 + 2x - 8) - (x^2 + 2x + 1) = -9$.</p>
+          <p><strong>i)</strong> $(x - 2y)(x^2 + 2xy + 4y^2) + 8y(y^2 - 3) = (x^3 - 8y^3) + (8y^3 - 24y) = x^3 - 24y$.</p>
+        `
+      },
+      {
+        id: 'B_D2', code: 'D2', part: 'essay', partLabel: 'Phần B • Dạng 2: Phân tích đa thức thành nhân tử (0,50 đ)',
+        question: `Phân tích các đa thức sau thành nhân tử:
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-sm sm:text-base">
+            <div><strong>a)</strong> $5x^3y^2 + 15x^2y^3 + 25x^4y^4$</div>
+            <div><strong>b)</strong> $x^3 - 2x^2 + x$</div>
+            <div><strong>c)</strong> $x^2(y - 2) + 9(2 - y)$</div>
+            <div><strong>d)</strong> $x^2 - xy + 5x - 5y$</div>
+            <div><strong>e)</strong> $x^2 - xy - 6x + 6y$</div>
+            <div><strong>f)</strong> $(x - 3)^2 + x^2 - 9$</div>
+            <div><strong>g)</strong> $x^2 - 4 - (x - 2)^2$</div>
+            <div><strong>h)</strong> $x^2 + x + 5y - 25y^2$</div>
+            <div><strong>i)</strong> $9x^2 + 6x + 1 - y^2$</div>
+            <div><strong>j)</strong> $x^2 - 4x - 25y^2 + 4$</div>
+            <div><strong>k)</strong> $x^2 - y^2 + 6y - 9$</div>
+            <div><strong>l)</strong> $x^4 - 27x$</div>
+          </div>`,
+        formulaTitle: 'Đại số 8 – Các phương pháp phân tích đa thức thành nhân tử',
+        formula: 'Đặt nhân tử chung $\\rightarrow$ Dùng hằng đẳng thức $\\rightarrow$ Nhóm hạng tử.',
+        solution: `
+          <p><strong>a)</strong> $5x^2y^2(x + 3y + 5x^2y^2)$.</p>
+          <p><strong>b)</strong> $x(x^2 - 2x + 1) = x(x - 1)^2$.</p>
+          <p><strong>c)</strong> $x^2(y - 2) - 9(y - 2) = (y - 2)(x^2 - 9) = (y - 2)(x - 3)(x + 3)$.</p>
+          <p><strong>d)</strong> $x(x - y) + 5(x - y) = (x - y)(x + 5)$.</p>
+          <p><strong>e)</strong> $x(x - y) - 6(x - y) = (x - y)(x - 6)$.</p>
+          <p><strong>f)</strong> $(x - 3)^2 + (x - 3)(x + 3) = (x - 3)(x - 3 + x + 3) = 2x(x - 3)$.</p>
+          <p><strong>g)</strong> $(x - 2)(x + 2) - (x - 2)^2 = (x - 2)(x + 2 - x + 2) = 4(x - 2)$.</p>
+          <p><strong>h)</strong> $(x^2 - 25y^2) + (x + 5y) = (x - 5y)(x + 5y) + (x + 5y) = (x + 5y)(x - 5y + 1)$.</p>
+          <p><strong>i)</strong> $(3x + 1)^2 - y^2 = (3x + 1 - y)(3x + 1 + y)$.</p>
+          <p><strong>j)</strong> $(x^2 - 4x + 4) - 25y^2 = (x - 2)^2 - (5y)^2 = (x - 2 - 5y)(x - 2 + 5y)$.</p>
+          <p><strong>k)</strong> $x^2 - (y^2 - 6y + 9) = x^2 - (y - 3)^2 = (x - y + 3)(x + y - 3)$.</p>
+          <p><strong>l)</strong> $x(x^3 - 27) = x(x - 3)(x^2 + 3x + 9)$.</p>
+        `
+      },
+      {
+        id: 'B1', code: 'B1', part: 'essay', partLabel: 'Dạng 3 • Bài 1: Toán thực tế đại số (0,50 đ)',
+        question: 'Một cửa hàng văn phòng phẩm niêm yết giá mỗi quyển vở là $12\\,000$ đồng và giá mỗi cây bút bi là $5\\,000$ đồng. Bạn An đến cửa hàng mua $x$ quyển vở ($x \\in \\mathbb{N}^*$) và số cây bút bi nhiều hơn số quyển vở là $3$ cây.<br/><strong>a)</strong> Hãy viết và thu gọn đa thức $A$ biểu thị tổng số tiền bạn An phải trả cho cửa hàng (tính theo $x$).<br/><strong>b)</strong> Biết tổng số tiền bạn An đã thanh toán là $100\\,000$ đồng. Hỏi bạn An đã mua bao nhiêu quyển vở?',
+        formulaTitle: 'Đại số 8 – Lập và thu gọn đa thức',
+        formula: 'Tổng số tiền $=$ Tiền mua vở $+$ Tiền mua bút bi.',
+        solution: `
+          <p><strong>a)</strong> Số cây bút bi bạn An mua là $x + 3$ (cây).</p>
+          <p>Đa thức biểu thị tổng số tiền (đồng) bạn An phải trả là:</p>
+          <p>$$A = 12\\,000x + 5\\,000(x + 3) = 12\\,000x + 5\\,000x + 15\\,000 = 17\\,000x + 15\\,000$$</p>
+          <p class="mt-2"><strong>b)</strong> Theo đề bài ta có: $17\\,000x + 15\\,000 = 100\\,000 \\Leftrightarrow 17\\,000x = 85\\,000 \\Leftrightarrow x = 5$ (thỏa mãn).</p>
+          <p>Vậy bạn An đã mua <strong>$5$ quyển vở</strong>.</p>
+        `
+      },
+      {
+        id: 'B2', code: 'B2', part: 'essay', partLabel: 'Dạng 3 • Bài 2: Toán thực tế đại số (0,50 đ)',
+        question: 'Một cửa hàng gạo nhập vào kho $850$ tấn. Mỗi ngày bán đi $25$ tấn.<br/><strong>a)</strong> Viết đa thức biểu diễn số gạo còn lại sau $x$ (ngày) bán.<br/><strong>b)</strong> Hỏi sau bao nhiêu ngày thì cửa hàng bán hết số gạo trong kho? Giải thích.',
+        formulaTitle: 'Đại số 8 – Đa thức một biến trong thực tế',
+        formula: 'Số gạo còn lại $=$ Số gạo ban đầu $-$ Số gạo đã bán.',
+        solution: `
+          <p><strong>a)</strong> Sau $x$ ngày ($0 \\le x \\le 34, x \\in \\mathbb{N}$), lượng gạo đã bán là $25x$ (tấn).</p>
+          <p>Đa thức biểu diễn số gạo còn lại trong kho là: $G = 850 - 25x$ (tấn).</p>
+          <p class="mt-2"><strong>b)</strong> Cửa hàng bán hết số gạo trong kho khi số gạo còn lại bằng $0$ tấn:</p>
+          <p>$$850 - 25x = 0 \\Leftrightarrow 25x = 850 \\Leftrightarrow x = 34$$</p>
+          <p>Vậy sau <strong>$34$ ngày</strong> thì cửa hàng bán hết số gạo trong kho.</p>
+        `
+      },
+      {
+        id: 'B3', code: 'B3', part: 'essay', partLabel: 'Dạng 3 • Bài 3: Toán thực tế hình khối (0,50 đ)',
+        question: `Một khối gỗ dạng hình lập phương có độ dài cạnh là $x\\text{ (cm)}$. Người ta cắt bỏ đi một phần gỗ cũng có dạng hình lập phương với thể tích là $15\\,625\\text{ cm}^3$ (như hình vẽ minh họa).
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 215 155" class="w-56 h-40 bg-white border border-slate-200 rounded-xl p-1">
+              <!-- Khối lập phương 3D bị khoét góc trên phải -->
+              <!-- Mặt trước chữ L -->
+              <polygon points="45,45 95,45 95,88 140,88 140,130 45,130" fill="#fde68a" stroke="#78350f" stroke-width="1.6"/>
+              <!-- Mặt trên bị khuyết -->
+              <polygon points="45,45 78,22 173,22 140,45 95,45" fill="#fef3c7" stroke="#78350f" stroke-width="1.6"/>
+              <!-- Mặt bên phải bị khuyết -->
+              <polygon points="140,88 173,65 173,107 140,130" fill="#fcd34d" stroke="#78350f" stroke-width="1.6"/>
+              <!-- Các mặt trong góc khoét -->
+              <polygon points="95,45 128,22 128,65 95,88" fill="#f59e0b" fill-opacity="0.45" stroke="#78350f" stroke-width="1.3"/>
+              <polygon points="95,88 128,65 173,65 140,88" fill="#fef9c3" stroke="#78350f" stroke-width="1.3"/>
+              <polygon points="128,22 173,22 173,65 128,65" fill="#d97706" fill-opacity="0.3" stroke="#78350f" stroke-width="1.3"/>
+              <!-- Khối cắt nét đứt hoàn chỉnh hình lập phương -->
+              <polyline points="95,45 140,45 140,88" fill="none" stroke="#92400e" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="140" y1="45" x2="173" y2="22" stroke="#92400e" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <!-- Nhãn kích thước x và 15 625 cm³ -->
+              <text x="30" y="92" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">x</text>
+              <text x="88" y="145" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">x</text>
+              <text x="164" y="128" font-size="11.5" font-style="italic" font-weight="bold" fill="#0f172a">x</text>
+              <text x="133" y="14" font-size="9.5" font-weight="bold" fill="#dc2626">15 625 cm³</text>
+              <line x1="150" y1="17" x2="132" y2="42" stroke="#dc2626" stroke-width="1"/>
+              <text x="148" y="106" font-size="15" font-weight="bold" fill="#0f172a">?</text>
+            </svg>
+          </div>
+          <strong>a)</strong> Viết biểu thức đại số biểu thị thể tích $V$ của phần gỗ còn lại sau khi cắt rồi phân tích $V$ thành nhân tử.<br/><strong>b)</strong> Tính thể tích $V$ của phần gỗ còn lại biết $x = 35\\text{ (cm)}$.
+          <p class="text-xs text-amber-700 mt-1"><em>(Đã chuẩn hóa thống nhất đơn vị cm và cm³ so với lỗi gõ m / m³ ở đề gốc).</em></p>`,
+        formulaTitle: 'Đại số 8 – Thể tích hình lập phương & Hiệu hai lập phương',
+        formula: '$V_{\\text{lập phương}} = a^3$ ; $A^3 - B^3 = (A - B)(A^2 + AB + B^2)$',
+        solution: `
+          <p><strong>a)</strong> Thể tích khối gỗ ban đầu là $x^3\\text{ (cm}^3)$. Phần gỗ còn lại có thể tích:</p>
+          <p>$$V = x^3 - 15\\,625 = x^3 - 25^3 = (x - 25)(x^2 + 25x + 625)$$</p>
+          <p class="mt-2"><strong>b)</strong> Thay $x = 35$ vào biểu thức $V$:</p>
+          <p>$$V = (35 - 25)(35^2 + 25 \\cdot 35 + 625) = 10 \\cdot (1225 + 875 + 625) = 27\\,250\\text{ (cm}^3)$$</p>
+        `
+      },
+      {
+        id: 'B4', code: 'B4', part: 'essay', partLabel: 'Dạng 4 • Bài 4: Toán thực tế hình học (0,50 đ)',
+        question: `Một chiếc giàn phơi gắn tường có cấu tạo gồm hai thanh kim loại $AC$ và $BD$ được đặt chéo nhau, giao nhau tại điểm $O$. Hai thanh có độ dài bằng nhau và điểm $O$ là trung điểm của mỗi thanh. Thanh ngang $CD$ được cố định sát vào tường (như Hình B4). Hỏi tứ giác $ABCD$ là hình gì? Vì sao?
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 210 120" class="w-52 h-32 bg-white border border-slate-200 rounded-xl p-1">
+              <text x="105" y="13" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">Hình B4</text>
+              <rect x="36" y="24" width="138" height="76" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+              <line x1="36" y1="24" x2="174" y2="100" stroke="#4f46e5" stroke-width="1.6"/>
+              <line x1="36" y1="100" x2="174" y2="24" stroke="#4f46e5" stroke-width="1.6"/>
+              <circle cx="105" cy="62" r="2.8" fill="#0f172a"/>
+              <text x="23" y="28" font-size="11.5" font-weight="bold" fill="#0f172a">A</text>
+              <text x="179" y="28" font-size="11.5" font-weight="bold" fill="#0f172a">D</text>
+              <text x="23" y="106" font-size="11.5" font-weight="bold" fill="#0f172a">B</text>
+              <text x="179" y="106" font-size="11.5" font-weight="bold" fill="#0f172a">C</text>
+              <text x="101" y="79" font-size="11" font-weight="bold" fill="#4f46e5">O</text>
+            </svg>
+          </div>`,
+        formulaTitle: 'Hình học 8 – Dấu hiệu nhận biết hình bình hành & hình chữ nhật',
+        formula: 'Tứ giác có hai đường chéo cắt nhau tại trung điểm mỗi đường là hình bình hành; hình bình hành có hai đường chéo bằng nhau là hình chữ nhật.',
+        solution: `
+          <p>• Xét tứ giác $ABCD$ có hai đường chéo $AC$ và $BD$ cắt nhau tại $O$, và $O$ là trung điểm của mỗi đường nên tứ giác $ABCD$ là <strong>hình bình hành</strong>.</p>
+          <p>• Lại có $AC = BD$ (hai thanh kim loại có độ dài bằng nhau).</p>
+          <p>• Vậy tứ giác $ABCD$ là <strong>hình chữ nhật</strong> (hình bình hành có hai đường chéo bằng nhau).</p>
+        `
+      },
+      {
+        id: 'B5', code: 'B5', part: 'essay', partLabel: 'Dạng 4 • Bài 5: Định lí Thalès thực tế (0,50 đ)',
+        question: `Một khu vui chơi có mặt bằng dạng tam giác $ABC$ với cạnh $AB$ dài $9\\text{ m}$, cạnh $AC$ dài $12\\text{ m}$. Người ta muốn dựng một hàng rào $MN$ song song với cạnh $BC$ để phân chia khu vực vui chơi ($M \\in AB, N \\in AC$). Biết vị trí $M$ được chọn cách $A$ một khoảng $AM = 6\\text{ m}$ (như Hình B5). Tính khoảng cách $NC$.
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 220 140" class="w-56 h-36 bg-white border border-slate-200 rounded-xl p-1">
+              <text x="110" y="136" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">Hình B5</text>
+              <polygon points="88,18 38,118 182,118" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+              <line x1="54.7" y1="84.7" x2="150.7" y2="84.7" stroke="#4f46e5" stroke-width="1.8"/>
+              <text x="84" y="13" font-size="11.5" font-weight="bold" fill="#0f172a">A</text>
+              <text x="26" y="122" font-size="11.5" font-weight="bold" fill="#0f172a">B</text>
+              <text x="187" y="122" font-size="11.5" font-weight="bold" fill="#0f172a">C</text>
+              <text x="38" y="88" font-size="11.5" font-weight="bold" fill="#4f46e5">M</text>
+              <text x="157" y="88" font-size="11.5" font-weight="bold" fill="#4f46e5">N</text>
+              <text x="58" y="54" font-size="10.5" font-weight="bold" fill="#334155">6</text>
+              <text x="28" y="68" font-size="10.5" font-weight="bold" fill="#dc2626">9</text>
+              <text x="148" y="54" font-size="10.5" font-weight="bold" fill="#dc2626">12</text>
+            </svg>
+          </div>`,
+        formulaTitle: 'Hình học 8 – Định lí Thalès trong tam giác',
+        formula: 'Trong $\\triangle ABC$, $MN \\parallel BC \\Rightarrow \\frac{AM}{AB} = \\frac{AN}{AC}$ (hoặc $\\frac{MB}{AB} = \\frac{NC}{AC}$).',
+        solution: `
+          <p>Xét $\\triangle ABC$ có $MN \\parallel BC$ ($M \\in AB, N \\in AC$). Theo định lí Thalès ta có:</p>
+          <p>$$\\frac{AM}{AB} = \\frac{AN}{AC} \\Rightarrow \\frac{6}{9} = \\frac{AN}{12} \\Rightarrow AN = \\frac{6 \\cdot 12}{9} = 8\\text{ (m)}$$</p>
+          <p>Vì $N$ thuộc cạnh $AC$ nên $NC = AC - AN = 12 - 8 = 4\\text{ (m)}$.</p>
+          <p>Vậy khoảng cách $NC = 4\\text{ m}$.</p>
+        `
+      },
+      {
+        id: 'B6', code: 'B6', part: 'essay', partLabel: 'Dạng 4 • Bài 6: Đường trung bình thực tế (0,50 đ)',
+        question: `Giữa hai điểm $D$ và $F$ bị ngăn cách bởi hồ nước (như Hình B6). Hãy xác định độ dài $DF$ biết rằng $IK$ dài $15\\text{ m}$ và $I, K$ lần lượt là trung điểm của $DE, EF$.
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 240 135" class="w-64 h-36 bg-white border border-slate-200 rounded-xl p-1">
+              <text x="115" y="15" text-anchor="middle" font-size="10" font-weight="bold" fill="#475569">Hình B6</text>
+              <!-- Hồ nước chắn đoạn DF -->
+              <ellipse cx="182" cy="72" rx="18" ry="44" transform="rotate(-32 182 72)" fill="#bfdbfe" stroke="#60a5fa" stroke-width="1.3"/>
+              <!-- Tam giác DEF: E(26,112), F(212,112), D(154,28); Trung điểm I(90,70), K(119,112) -->
+              <line x1="26" y1="112" x2="212" y2="112" stroke="#1e293b" stroke-width="1.8"/>
+              <line x1="26" y1="112" x2="154" y2="28" stroke="#1e293b" stroke-width="1.8"/>
+              <line x1="154" y1="28" x2="212" y2="112" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="90" y1="70" x2="119" y2="112" stroke="#4f46e5" stroke-width="2"/>
+              <!-- Kí hiệu trung điểm -->
+              <line x1="56" y1="87" x2="61" y2="94" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="120" y1="45" x2="125" y2="52" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="70" y1="108" x2="70" y2="116" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="74" y1="108" x2="74" y2="116" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="163" y1="108" x2="163" y2="116" stroke="#0f172a" stroke-width="1.2"/>
+              <line x1="167" y1="108" x2="167" y2="116" stroke="#0f172a" stroke-width="1.2"/>
+              <!-- Nhãn -->
+              <text x="15" y="123" font-size="11.5" font-weight="bold" fill="#0f172a">E</text>
+              <text x="214" y="123" font-size="11.5" font-weight="bold" fill="#0f172a">F</text>
+              <text x="150" y="23" font-size="11.5" font-weight="bold" fill="#0f172a">D</text>
+              <text x="80" y="64" font-size="11.5" font-weight="bold" fill="#4f46e5">I</text>
+              <text x="115" y="126" font-size="11.5" font-weight="bold" fill="#4f46e5">K</text>
+              <text x="108" y="92" font-size="10" font-weight="bold" fill="#4f46e5">15 m</text>
+            </svg>
+          </div>`,
+        formulaTitle: 'Hình học 8 – Tính chất đường trung bình của tam giác',
+        formula: 'Đường trung bình của tam giác thì song song với cạnh thứ ba và bằng nửa cạnh ấy.',
+        solution: `
+          <p>Xét $\\triangle DEF$ có $I$ là trung điểm $DE$ và $K$ là trung điểm $EF$.</p>
+          <p>Suy ra $IK$ là đường trung bình của $\\triangle DEF$.</p>
+          <p>Do đó $IK = \\frac{1}{2}DF \\Rightarrow DF = 2 \\cdot IK = 2 \\cdot 15 = 30\\text{ (m)}$.</p>
+        `
+      },
+      {
+        id: 'B7', code: 'B7', part: 'essay', partLabel: 'Dạng 5 • Bài 7: Hình học phẳng (0,50 đ)',
+        question: 'Cho tam giác $ABC$ nhọn ($AB < AC$). Gọi $E$ là trung điểm của $BC$. Trên tia đối của tia $EA$ lấy điểm $D$ sao cho $ED = EA$.<br/><strong>a)</strong> Chứng minh tứ giác $ABDC$ là hình bình hành.<br/><strong>b)</strong> Từ $B$ vẽ đường thẳng vuông góc với $AD$ cắt $AC$ tại $M$. Từ $C$ vẽ đường thẳng vuông góc với $AD$ cắt $BD$ tại $N$. Chứng minh $M, E, N$ thẳng hàng.<br/><strong>c)</strong> Gọi $K$ là giao điểm của đường thẳng $BM$ và $CD$. Chứng minh $MB \\cdot CK = MK \\cdot CD$.',
+        formulaTitle: 'Hình học 8 – Hình bình hành & Hệ quả định lí Thalès',
+        formula: 'Tứ giác có các cặp cạnh đối song song là hình bình hành; hệ quả Thalès cho $\\frac{MB}{MK} = \\frac{AB}{CK}$.',
+        solution: `
+          <div class="my-3 flex justify-center">
+            <svg viewBox="0 0 330 285" class="w-72 sm:w-80 h-auto bg-white border border-slate-200 rounded-xl p-2 shadow-sm">
+              <!-- Bài 7: Chỉ kí hiệu GIẢ THIẾT (EB=EC, EA=ED, BM⊥AD, CN⊥AD); đoạn M-E-N cần chứng minh vẽ nét đứt -->
+              <!-- Ký hiệu 2 góc vuông giả thiết tại H1(135,115) và H2(155,175) -->
+              <polygon points="135,115 132.3,106.9 140.4,104.2 143.1,112.3" fill="#ff0000" fill-opacity="0.2" stroke="#dc2626" stroke-width="1.2"/>
+              <polygon points="155,175 157.7,183.1 149.6,185.8 146.9,177.7" fill="#ff0000" fill-opacity="0.2" stroke="#dc2626" stroke-width="1.2"/>
+              <!-- Các đoạn thẳng giả thiết màu xanh navy thanh mảnh -->
+              <line x1="105" y1="25" x2="45" y2="145" stroke="#000080" stroke-width="1.6"/>
+              <line x1="105" y1="25" x2="245" y2="145" stroke="#000080" stroke-width="1.6"/>
+              <line x1="45" y1="145" x2="245" y2="145" stroke="#000080" stroke-width="1.6"/>
+              <line x1="45" y1="145" x2="185" y2="265" stroke="#000080" stroke-width="1.6"/>
+              <line x1="185" y1="265" x2="285" y2="65" stroke="#000080" stroke-width="1.6"/>
+              <line x1="105" y1="25" x2="185" y2="265" stroke="#1d4ed8" stroke-width="1.7"/>
+              <line x1="45" y1="145" x2="285" y2="65" stroke="#000080" stroke-width="1.6"/>
+              <line x1="245" y1="145" x2="101" y2="193" stroke="#000080" stroke-width="1.6"/>
+              <!-- Đoạn EM, EN cần chứng minh thẳng hàng vẽ nét đứt mảnh -->
+              <line x1="189" y1="97" x2="101" y2="193" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+              <!-- Kí hiệu giả thiết: EB = EC (1 gạch đứng) và EA = ED (2 gạch đặt ở khoảng thoáng) -->
+              <line x1="95" y1="140.5" x2="95" y2="149.5" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="195" y1="140.5" x2="195" y2="149.5" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="115.0" y1="69.3" x2="123.6" y2="66.5" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="116.4" y1="73.5" x2="125.0" y2="70.7" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="165.0" y1="219.3" x2="173.6" y2="216.5" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="166.4" y1="223.5" x2="175.0" y2="220.7" stroke="#0f172a" stroke-width="1.4"/>
+              <!-- Chấm điểm đỉnh -->
+              <g fill="#dc2626" stroke="#000080" stroke-width="0.8">
+                <circle cx="105" cy="25" r="2.2"/>
+                <circle cx="45" cy="145" r="2.2"/>
+                <circle cx="245" cy="145" r="2.2"/>
+                <circle cx="185" cy="265" r="2.2"/>
+                <circle cx="145" cy="145" r="2.3"/>
+                <circle cx="189" cy="97" r="2.2"/>
+                <circle cx="101" cy="193" r="2.2"/>
+                <circle cx="285" cy="65" r="2.2"/>
+              </g>
+              <!-- Tên điểm in nghiêng -->
+              <g font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="13.5" fill="#0f172a">
+                <text x="97" y="17">A</text>
+                <text x="28" y="150">B</text>
+                <text x="253" y="151">C</text>
+                <text x="188" y="280">D</text>
+                <text x="150" y="160">E</text>
+                <text x="191" y="87">M</text>
+                <text x="84" y="201">N</text>
+                <text x="292" y="68">K</text>
+              </g>
+            </svg>
+          </div>
+          <p><strong>a)</strong> Tứ giác $ABDC$ có hai đường chéo $AD$ và $BC$ cắt nhau tại $E$. Mà $E$ là trung điểm $BC$ (gt) và $E$ là trung điểm $AD$ (vì $EA = ED$, $E$ nằm giữa $A, D$). Vậy $ABDC$ là <strong>hình bình hành</strong>.</p>
+          <p class="mt-2"><strong>b)</strong> Xét tứ giác $BMCN$:</p>
+          <p>• Ta có $BM \\perp AD$ và $CN \\perp AD \\Rightarrow BM \\parallel CN$.</p>
+          <p>• Vì $ABDC$ là hình bình hành nên $AC \\parallel BD \\Rightarrow CM \\parallel BN$ ($M \\in AC, N \\in BD$).</p>
+          <p>• Do đó $BMCN$ là hình bình hành $\\Rightarrow$ hai đường chéo $BC$ và $MN$ cắt nhau tại trung điểm mỗi đường. Mà $E$ là trung điểm $BC$ nên $E$ cũng là trung điểm $MN$. Vậy <strong>$M, E, N$ thẳng hàng</strong>.</p>
+          <p class="mt-2"><strong>c)</strong> Vì $ABDC$ là hình bình hành nên $AB \\parallel CD$ và $AB = CD$.</p>
+          <p>• Do $K \\in CD$ nên $CK \\parallel AB$. Xét $\\triangle MKC$ có đường thẳng $AB \\parallel CK$ cắt hai đường thẳng $MK, MC$ lần lượt tại $B, A$, theo hệ quả định lí Thalès ta có: $\\frac{MB}{MK} = \\frac{AB}{CK}$.</p>
+          <p>• Thay $AB = CD$ ta được: $\\frac{MB}{MK} = \\frac{CD}{CK} \\Rightarrow MB \\cdot CK = MK \\cdot CD$ (đpcm).</p>
+        `
+      },
+      {
+        id: 'B8', code: 'B8', part: 'essay', partLabel: 'Dạng 5 • Bài 8: Hình học phẳng (0,50 đ)',
+        question: 'Cho $\\triangle ABC$ vuông tại $A$ ($AB < AC$). Gọi $M$ là trung điểm của $BC$. Qua $M$ kẻ $MD \\perp AB$ tại $D$ và $ME \\perp AC$ tại $E$.<br/><strong>a)</strong> Chứng minh tứ giác $ADME$ là hình chữ nhật.<br/><strong>b)</strong> Trên tia đối của tia $DM$ lấy điểm $N$ sao cho $DM = DN$. Chứng minh tứ giác $AMBN$ là hình thoi.<br/><strong>c)</strong> Kẻ đường cao $AH$ của $\\triangle ABC$. Gọi $I, K$ lần lượt là trung điểm của $AH$ và $BH$. Chứng minh $AK \\perp IC$.',
+        formulaTitle: 'Hình học 8 – Hình chữ nhật, Hình thoi & Trực tâm tam giác',
+        formula: 'Tứ giác có $3$ góc vuông là hình chữ nhật; hình bình hành có hai đường chéo vuông góc là hình thoi; giao điểm hai đường cao là trực tâm.',
+        solution: `
+          <div class="my-3 flex justify-center">
+            <svg viewBox="0 0 420 218" class="w-full max-w-md h-auto bg-white border border-slate-200 rounded-xl p-2 shadow-sm">
+              <!-- Bài 8: Tỉ lệ 3-4-5 thoáng rộng; CHỈ kí hiệu 4 góc vuông giả thiết (A, D, E, H) và 4 cặp đoạn giả thiết (MB=MC, DN=DM, IA=IH, KB=KH); KHÔNG kí hiệu góc vuông AK⊥IC -->
+              <!-- 4 góc vuông giả thiết: A, D, E, H -->
+              <polygon points="204.4,46 199.0,53.2 206.2,58.6 211.6,51.4" fill="#ff0000" fill-opacity="0.2" stroke="#dc2626" stroke-width="1.2"/>
+              <polygon points="152.2,115.6 157.3,108.8 164.1,113.9 159.0,120.7" fill="#ff0000" fill-opacity="0.2" stroke="#dc2626" stroke-width="1.2"/>
+              <polygon points="297.2,115.6 290.4,110.5 285.3,117.3 292.1,122.4" fill="#ff0000" fill-opacity="0.2" stroke="#dc2626" stroke-width="1.2"/>
+              <polygon points="204.4,185.2 204.4,176.2 213.4,176.2 213.4,185.2" fill="#ff0000" fill-opacity="0.2" stroke="#dc2626" stroke-width="1.2"/>
+              <!-- Các đoạn chính theo giả thiết (xanh navy thanh mảnh) -->
+              <line x1="204.4" y1="46" x2="100" y2="185.2" stroke="#000080" stroke-width="1.6"/>
+              <line x1="204.4" y1="46" x2="390" y2="185.2" stroke="#000080" stroke-width="1.6"/>
+              <line x1="100" y1="185.2" x2="390" y2="185.2" stroke="#000080" stroke-width="1.6"/>
+              <line x1="59.4" y1="46" x2="204.4" y2="46" stroke="#000080" stroke-width="1.5"/>
+              <line x1="59.4" y1="46" x2="100" y2="185.2" stroke="#000080" stroke-width="1.5"/>
+              <line x1="204.4" y1="46" x2="245" y2="185.2" stroke="#000080" stroke-width="1.5"/>
+              <line x1="59.4" y1="46" x2="245" y2="185.2" stroke="#000080" stroke-width="1.5"/>
+              <line x1="245" y1="185.2" x2="297.2" y2="115.6" stroke="#000080" stroke-width="1.5"/>
+              <line x1="204.4" y1="46" x2="204.4" y2="185.2" stroke="#1d4ed8" stroke-width="1.6"/>
+              <!-- Đường phụ IK (vẽ thêm khi chứng minh câu c) nét đứt xanh -->
+              <line x1="204.4" y1="115.6" x2="152.2" y2="185.2" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <!-- Hai đường AK và IC cần chứng minh vuông góc vẽ nét đứt đỏ (KHÔNG vẽ góc vuông) -->
+              <line x1="204.4" y1="46" x2="152.2" y2="185.2" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 3"/>
+              <line x1="204.4" y1="115.6" x2="390" y2="185.2" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 3"/>
+              <!-- Kí hiệu đoạn bằng nhau giả thiết ở vị trí thoáng: DN = DM (1 gạch), IA = IH (2 gạch), KB = KH (vòng tròn nhỏ), MB = MC (dấu chéo nhỏ) -->
+              <line x1="102.8" y1="84.8" x2="108.8" y2="76.8" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="184.5" y1="146.0" x2="190.5" y2="138.0" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="200.2" y1="78.8" x2="208.6" y2="78.8" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="200.2" y1="82.8" x2="208.6" y2="82.8" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="200.2" y1="136.0" x2="208.6" y2="136.0" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="200.2" y1="140.0" x2="208.6" y2="140.0" stroke="#0f172a" stroke-width="1.4"/>
+              <circle cx="126.1" cy="185.2" r="2.3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+              <circle cx="178.3" cy="185.2" r="2.3" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+              <!-- Kí hiệu MB = MC trên BC -->
+              <line x1="222" y1="181.5" x2="227" y2="188.9" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="227" y1="181.5" x2="222" y2="188.9" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="315" y1="181.5" x2="320" y2="188.9" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="320" y1="181.5" x2="315" y2="188.9" stroke="#0f172a" stroke-width="1.3"/>
+              <!-- Chấm điểm đỉnh -->
+              <g fill="#dc2626" stroke="#000080" stroke-width="0.8">
+                <circle cx="59.4" cy="46" r="2.2"/>
+                <circle cx="204.4" cy="46" r="2.2"/>
+                <circle cx="100" cy="185.2" r="2.2"/>
+                <circle cx="152.2" cy="185.2" r="2.2"/>
+                <circle cx="204.4" cy="185.2" r="2.2"/>
+                <circle cx="245" cy="185.2" r="2.2"/>
+                <circle cx="390" cy="185.2" r="2.2"/>
+                <circle cx="152.2" cy="115.6" r="2.2"/>
+                <circle cx="204.4" cy="115.6" r="2.3"/>
+                <circle cx="297.2" cy="115.6" r="2.2"/>
+              </g>
+              <!-- Tên điểm in nghiêng -->
+              <g font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="13.5" fill="#0f172a">
+                <text x="43" y="46">N</text>
+                <text x="201" y="36">A</text>
+                <text x="92" y="204">B</text>
+                <text x="147" y="204">K</text>
+                <text x="199" y="204">H</text>
+                <text x="240" y="204">M</text>
+                <text x="396" y="196">C</text>
+                <text x="134" y="119">D</text>
+                <text x="212" y="113">I</text>
+                <text x="304" y="112">E</text>
+              </g>
+            </svg>
+          </div>
+          <p><strong>a)</strong> Tứ giác $ADME$ có $\\widehat{DAE} = 90^\\circ$ ($\\triangle ABC$ vuông tại $A$), $\\widehat{ADM} = 90^\\circ$ ($MD \\perp AB$), $\\widehat{AEM} = 90^\\circ$ ($ME \\perp AC$). Vậy $ADME$ là <strong>hình chữ nhật</strong>.</p>
+          <p class="mt-2"><strong>b)</strong> Ta có $MD \\perp AB$ và $AC \\perp AB \\Rightarrow MD \\parallel AC$. Xét $\\triangle ABC$ có $MD \\parallel AC$, theo định lí Thalès ta có: $\\frac{BD}{BA} = \\frac{BM}{BC} = \\frac{1}{2}$ (vì $M$ là trung điểm $BC$) $\\Rightarrow D$ là trung điểm $AB$.</p>
+          <p>• Tứ giác $AMBN$ có hai đường chéo $AB$ và $MN$ cắt nhau tại trung điểm $D$ của mỗi đường $\\Rightarrow AMBN$ là hình bình hành.</p>
+          <p>• Lại có $MN \\perp AB$ (do $MD \\perp AB$). Vậy $AMBN$ là <strong>hình thoi</strong>.</p>
+          <p class="mt-2"><strong>c)</strong> Xét $\\triangle ABH$ có $I, K$ là trung điểm $AH, BH \\Rightarrow IK$ là đường trung bình của $\\triangle ABH \\Rightarrow IK \\parallel AB$.</p>
+          <p>• Mà $AB \\perp AC \\Rightarrow IK \\perp AC$.</p>
+          <p>• Xét $\\triangle AKC$ có $AH \\perp KC$ (do $AH \\perp BC$) và $KI \\perp AC$, hai đường cao này cắt nhau tại $I \\Rightarrow I$ là <strong>trực tâm</strong> của $\\triangle AKC$. Suy ra $CI \\perp AK$, hay $AK \\perp IC$ (đpcm).</p>
+        `
+      },
+      {
+        id: 'B9', code: 'B9', part: 'essay', partLabel: 'Dạng 5 • Bài 9: Hình học phẳng (0,50 đ)',
+        question: 'Cho $\\triangle ABC$ cân tại $A$ ($AB > BC$) có $M$ là trung điểm của $BC$, $I$ là trung điểm của $AB$. Trên tia đối của tia $IM$ lấy điểm $D$ sao cho $ID = IM$.<br/><strong>a)</strong> Chứng minh $AM \\perp BC$ và tứ giác $AMBD$ là hình chữ nhật.<br/><strong>b)</strong> Gọi $E$ là trung điểm của $AM$. Chứng minh tứ giác $ADMC$ là hình bình hành và $3$ điểm $D, E, C$ thẳng hàng.<br/><strong>c)</strong> Đường thẳng $BE$ cắt $MD$ tại $G$, cắt $AC$ tại $F$. Chứng minh $BE = 3GE$ và $E$ là trung điểm của $GF$.',
+        formulaTitle: 'Hình học 8 – Hình chữ nhật, Hình bình hành & Trọng tâm tam giác',
+        formula: 'Trọng tâm $G$ của tam giác chia mỗi trung tuyến theo tỉ lệ $2:1$ ($GE = \\frac{1}{3}BE$).',
+        solution: `
+          <div class="my-3 flex justify-center">
+            <svg viewBox="0 0 320 272" class="w-72 sm:w-80 h-auto bg-white border border-slate-200 rounded-xl p-2 shadow-sm">
+              <!-- Bài 9: KHÔNG vẽ góc vuông tại M (vì AM⊥BC là kết luận câu a); CHỈ kí hiệu giả thiết: góc đáy B=C (tam giác cân), MB=MC, ID=IM, IA=IB, EA=EM -->
+              <!-- Cung đánh dấu giả thiết tam giác ABC cân tại A (góc B = góc C) -->
+              <path d="M 72,240 A 22,22 0 0,0 60.0,220.4" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+              <path d="M 248,240 A 22,22 0 0,1 260.0,220.4" fill="none" stroke="#1d4ed8" stroke-width="1.4"/>
+              <!-- Các đoạn chính theo giả thiết (xanh navy thanh mảnh) -->
+              <line x1="50" y1="24" x2="160" y2="24" stroke="#000080" stroke-width="1.6"/>
+              <line x1="50" y1="24" x2="50" y2="240" stroke="#000080" stroke-width="1.6"/>
+              <line x1="50" y1="240" x2="270" y2="240" stroke="#000080" stroke-width="1.6"/>
+              <line x1="160" y1="24" x2="50" y2="240" stroke="#000080" stroke-width="1.6"/>
+              <line x1="160" y1="24" x2="270" y2="240" stroke="#000080" stroke-width="1.6"/>
+              <line x1="50" y1="24" x2="160" y2="240" stroke="#000080" stroke-width="1.6"/>
+              <line x1="160" y1="24" x2="160" y2="240" stroke="#1d4ed8" stroke-width="1.6"/>
+              <!-- Đường D-E-C cần chứng minh thẳng hàng (câu b) vẽ nét đứt mảnh -->
+              <line x1="50" y1="24" x2="270" y2="240" stroke="#2563eb" stroke-width="1.4" stroke-dasharray="5 3"/>
+              <!-- Đường thẳng BE cắt MD tại G, AC tại F (giả thiết câu c) -->
+              <line x1="50" y1="240" x2="196.7" y2="96" stroke="#dc2626" stroke-width="1.8"/>
+              <!-- Kí hiệu đoạn bằng nhau GIẢ THIẾT (phân biệt 4 cặp rõ ràng, đặt chỗ thoáng) -->
+              <!-- 1) MB = MC: 1 gạch đứng -->
+              <line x1="105" y1="235.5" x2="105" y2="244.5" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="215" y1="235.5" x2="215" y2="244.5" stroke="#0f172a" stroke-width="1.5"/>
+              <!-- 2) ID = IM: 2 gạch vuông góc MD -->
+              <line x1="60.4" y1="54.2" x2="68.4" y2="50.2" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="62.2" y1="57.8" x2="70.2" y2="53.8" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="139.6" y1="209.8" x2="147.6" y2="205.8" stroke="#0f172a" stroke-width="1.4"/>
+              <line x1="141.4" y1="213.4" x2="149.4" y2="209.4" stroke="#0f172a" stroke-width="1.4"/>
+              <!-- 3) IA = IB: 3 gạch vuông góc AB -->
+              <line x1="129.8" y1="73.5" x2="137.8" y2="77.5" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="128.5" y1="76.1" x2="136.5" y2="80.1" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="127.2" y1="78.7" x2="135.2" y2="82.7" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="74.8" y1="181.5" x2="82.8" y2="185.5" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="73.5" y1="184.1" x2="81.5" y2="188.1" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="72.2" y1="186.7" x2="80.2" y2="190.7" stroke="#0f172a" stroke-width="1.3"/>
+              <!-- 4) EA = EM: vòng tròn rỗng nhỏ trên AM -->
+              <circle cx="160" cy="78" r="2.4" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+              <circle cx="160" cy="186" r="2.4" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+              <!-- Chấm điểm đỉnh -->
+              <g fill="#dc2626" stroke="#000080" stroke-width="0.8">
+                <circle cx="50" cy="24" r="2.2"/>
+                <circle cx="160" cy="24" r="2.2"/>
+                <circle cx="50" cy="240" r="2.2"/>
+                <circle cx="160" cy="240" r="2.2"/>
+                <circle cx="270" cy="240" r="2.2"/>
+                <circle cx="105" cy="132" r="2.2"/>
+                <circle cx="160" cy="132" r="2.3"/>
+                <circle cx="123.3" cy="168" r="2.3"/>
+                <circle cx="196.7" cy="96" r="2.3"/>
+              </g>
+              <!-- Tên điểm in nghiêng -->
+              <g font-family="Arial, Helvetica, sans-serif" font-style="italic" font-size="13.5" fill="#0f172a">
+                <text x="33" y="22">D</text>
+                <text x="156" y="16">A</text>
+                <text x="33" y="250">B</text>
+                <text x="154" y="259">M</text>
+                <text x="276" y="250">C</text>
+                <text x="89" y="137">I</text>
+                <text x="169" y="137">E</text>
+                <text x="116" y="188">G</text>
+                <text x="204" y="96">F</text>
+              </g>
+            </svg>
+          </div>
+          <p><strong>a)</strong> Vì $\\triangle ABC$ cân tại $A$ có trung tuyến $AM$ nên $AM$ cũng là đường cao $\\Rightarrow AM \\perp BC$ ($\\widehat{AMB} = 90^\\circ$).</p>
+          <p>• Tứ giác $AMBD$ có hai đường chéo $AB, MD$ cắt nhau tại trung điểm $I$ của mỗi đường $\\Rightarrow AMBD$ là hình bình hành. Lại có $\\widehat{AMB} = 90^\\circ$ nên $AMBD$ là <strong>hình chữ nhật</strong>.</p>
+          <p class="mt-2"><strong>b)</strong> Do $AMBD$ là hình chữ nhật nên $AD \\parallel BM$ và $AD = BM$. Mà $M$ là trung điểm $BC$ nên $AD \\parallel MC$ và $AD = MC \\Rightarrow$ tứ giác $ADMC$ là <strong>hình bình hành</strong>.</p>
+          <p>• Trong hình bình hành $ADMC$, hai đường chéo $AM$ và $DC$ cắt nhau tại trung điểm mỗi đường. Mà $E$ là trung điểm $AM$ nên $E$ cũng là trung điểm $DC \\Rightarrow$ <strong>$D, E, C$ thẳng hàng</strong>.</p>
+          <p class="mt-2"><strong>c)</strong> Xét $\\triangle ABM$ có hai đường trung tuyến $MI$ (tức $MD$) và $BE$ cắt nhau tại $G \\Rightarrow G$ là <strong>trọng tâm</strong> của $\\triangle ABM \\Rightarrow GE = \\frac{1}{3}BE \\Rightarrow BE = 3GE$.</p>
+          <p>• Vì $ADMC$ là hình bình hành nên $DM \\parallel AC \\Rightarrow GM \\parallel AF$. Xét $\\triangle EAF$ và $\\triangle EMG$ có: $\\widehat{EAF} = \\widehat{EMG}$ (so le trong), $EA = EM$ (gt), $\\widehat{AEF} = \\widehat{MEG}$ (đối đỉnh) $\\Rightarrow \\triangle EAF = \\triangle EMG$ (g.c.g) $\\Rightarrow EF = EG$. Mà $G, E, F$ thẳng hàng (cùng thuộc đường thẳng $BE$, $E$ nằm giữa $G$ và $F$) nên $E$ là trung điểm $GF$ (đpcm).</p>
+        `
+      },
+      {
+        id: 'B10', code: 'B10', part: 'essay', partLabel: 'Dạng 6 • Bài 10: Biểu đồ tranh (0,50 đ)',
+        question: `Số lượng cây thông bán được trong dịp lễ Giáng Sinh của $5$ cửa hàng được biểu diễn trong biểu đồ tranh sau:
+          <div class="mt-3 overflow-x-auto">
+            <table class="math-table mx-auto text-left">
+              <tr><th>Cửa hàng</th><th style="text-align:left">Số cây thông bán được</th></tr>
+              <tr><td class="font-semibold">Ngôi Sao</td><td style="text-align:left" class="text-base tracking-widest">🌲🌲🌲🌲</td></tr>
+              <tr><td class="font-semibold">Gấu Nâu</td><td style="text-align:left" class="text-base tracking-widest">🌲🌲🌲🌲🌲🌲🌲🌲</td></tr>
+              <tr><td class="font-semibold">Bông Tuyết</td><td style="text-align:left" class="text-base tracking-widest">🌲🌲🌲🌲🌲🌲🌲🌲🌲🌲</td></tr>
+              <tr><td class="font-semibold">Lấp Lánh</td><td style="text-align:left" class="text-base tracking-widest">🌲🌲</td></tr>
+              <tr><td class="font-semibold">Tuần Lộc</td><td style="text-align:left" class="text-base tracking-widest">🌲🌲🌲🌲🌲🌲</td></tr>
+            </table>
+            <div class="text-center text-xs font-semibold text-slate-600 mt-1">🌲 $= 10$ cây thông</div>
+          </div>
+          <strong>a)</strong> Lập bảng thống kê và cho biết: Cửa hàng nào bán được nhiều cây thông nhất? Cửa hàng nào bán được ít cây thông nhất?<br/><strong>b)</strong> Trong tình huống những cửa hàng bán được <strong>dưới $40$ cây thông</strong> buộc phải đóng cửa hoặc chuyển sang kinh doanh mặt hàng khác, em hãy cho biết đó có thể là cửa hàng nào? Vì sao?`,
+        formulaTitle: 'Thống kê 8 – Đọc và lập bảng từ biểu đồ tranh',
+        formula: 'Giá trị thực tế $=$ Số biểu tượng $\\times$ Giá trị của $1$ biểu tượng.',
+        solution: `
+          <p><strong>a) Bảng thống kê số cây thông bán được:</strong></p>
+          <div class="overflow-x-auto"><table class="math-table">
+            <tr><th>Cửa hàng</th><td>Ngôi Sao</td><td>Gấu Nâu</td><td>Bông Tuyết</td><td>Lấp Lánh</td><td>Tuần Lộc</td></tr>
+            <tr><th>Số cây thông</th><td>40</td><td>80</td><td>100</td><td>20</td><td>60</td></tr>
+          </table></div>
+          <p>• Bán nhiều nhất: <strong>Bông Tuyết</strong> ($100$ cây thông). Bán ít nhất: <strong>Lấp Lánh</strong> ($20$ cây thông).</p>
+          <p class="mt-2"><strong>b)</strong> Cửa hàng có thể phải đóng cửa hoặc chuyển mặt hàng là <strong>Lấp Lánh</strong>, vì cửa hàng này chỉ bán được $20$ cây thông (dưới $40$ cây; còn Ngôi Sao bán đúng $40$ cây nên không dưới $40$ cây).</p>
+        `
+      },
+      {
+        id: 'B11', code: 'B11', part: 'essay', partLabel: 'Dạng 6 • Bài 11: Biểu đồ cột – H.5.14 (0,50 đ)',
+        question: `Cho biểu đồ lượng khí thải $\\text{CO}_2$ của Việt Nam (Hình 5.14):
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 360 195" class="w-full max-w-md h-52 bg-white border border-slate-200 rounded-xl p-1">
+              <text x="185" y="16" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Lượng khí thải CO₂ của Việt Nam</text>
+              <text x="12" y="102" transform="rotate(-90 12 102)" text-anchor="middle" font-size="8" fill="#475569">Lượng khí thải CO₂ (nghìn tấn)</text>
+              <!-- Trục tung 0 -> 400 000 (y từ 155 lên 35 => 120px = 400k => 0.3px/1k) -->
+              <g stroke="#e2e8f0" stroke-width="0.9">
+                <line x1="56" y1="140" x2="346" y2="140"/>
+                <line x1="56" y1="125" x2="346" y2="125"/>
+                <line x1="56" y1="110" x2="346" y2="110"/>
+                <line x1="56" y1="95" x2="346" y2="95"/>
+                <line x1="56" y1="80" x2="346" y2="80"/>
+                <line x1="56" y1="65" x2="346" y2="65"/>
+                <line x1="56" y1="50" x2="346" y2="50"/>
+                <line x1="56" y1="35" x2="346" y2="35"/>
+              </g>
+              <line x1="56" y1="30" x2="56" y2="155" stroke="#334155" stroke-width="1.2"/>
+              <line x1="56" y1="155" x2="346" y2="155" stroke="#334155" stroke-width="1.2"/>
+              <g font-size="7.5" fill="#475569" text-anchor="end">
+                <text x="52" y="158">0</text>
+                <text x="52" y="143">50 000</text>
+                <text x="52" y="128">100 000</text>
+                <text x="52" y="113">150 000</text>
+                <text x="52" y="98">200 000</text>
+                <text x="52" y="83">250 000</text>
+                <text x="52" y="68">300 000</text>
+                <text x="52" y="53">350 000</text>
+                <text x="52" y="38">400 000</text>
+              </g>
+              <!-- 7 cột: 1990(19330), 1995(31400), 2000(51210), 2005(92370), 2010(151410), 2015(220480), 2019(336490) -->
+              <rect x="68" y="149.2" width="22" height="5.8" fill="#6366f1"/>
+              <text x="79" y="146" text-anchor="middle" font-size="7" font-weight="bold" fill="#0f172a">19 330</text>
+              <text x="79" y="167" text-anchor="middle" font-size="8" fill="#0f172a">1990</text>
+
+              <rect x="108" y="145.6" width="22" height="9.4" fill="#6366f1"/>
+              <text x="119" y="142.5" text-anchor="middle" font-size="7" font-weight="bold" fill="#0f172a">31 400</text>
+              <text x="119" y="167" text-anchor="middle" font-size="8" fill="#0f172a">1995</text>
+
+              <rect x="148" y="139.6" width="22" height="15.4" fill="#6366f1"/>
+              <text x="159" y="136.5" text-anchor="middle" font-size="7" font-weight="bold" fill="#0f172a">51 210</text>
+              <text x="159" y="167" text-anchor="middle" font-size="8" fill="#0f172a">2000</text>
+
+              <rect x="188" y="127.3" width="22" height="27.7" fill="#6366f1"/>
+              <text x="199" y="124" text-anchor="middle" font-size="7" font-weight="bold" fill="#0f172a">92 370</text>
+              <text x="199" y="167" text-anchor="middle" font-size="8" fill="#0f172a">2005</text>
+
+              <rect x="228" y="109.6" width="22" height="45.4" fill="#6366f1"/>
+              <text x="239" y="106.5" text-anchor="middle" font-size="7" font-weight="bold" fill="#0f172a">151 410</text>
+              <text x="239" y="167" text-anchor="middle" font-size="8" fill="#0f172a">2010</text>
+
+              <rect x="268" y="88.9" width="22" height="66.1" fill="#6366f1"/>
+              <text x="279" y="85.5" text-anchor="middle" font-size="7" font-weight="bold" fill="#0f172a">220 480</text>
+              <text x="279" y="167" text-anchor="middle" font-size="8" fill="#0f172a">2015</text>
+
+              <rect x="308" y="54.1" width="22" height="100.9" fill="#4f46e5"/>
+              <text x="319" y="51" text-anchor="middle" font-size="7" font-weight="bold" fill="#0f172a">336 490</text>
+              <text x="319" y="167" text-anchor="middle" font-size="8" fill="#0f172a">2019</text>
+
+              <text x="200" y="179" text-anchor="middle" font-size="8" fill="#475569">Năm</text>
+              <text x="200" y="191" text-anchor="middle" font-size="7.5" font-style="italic" fill="#64748b">Hình 5.14. Theo Ngân hàng thế giới (WB)</text>
+            </svg>
+          </div>
+          <strong>a)</strong> Lập bảng thống kê cho dữ liệu biểu diễn trên biểu đồ.<br/><strong>b)</strong> Cho biết xu thế của lượng khí thải $\\text{CO}_2$ của Việt Nam trong giai đoạn này. Năm $2019$ lượng khí thải $\\text{CO}_2$ của Việt Nam tăng bao nhiêu lần so với năm $1990$?`,
+        formulaTitle: 'Thống kê 8 – Phân tích biểu đồ cột',
+        formula: 'Tỉ số tăng gấp $=$ $\\frac{\\text{Giá trị năm sau}}{\\text{Giá trị năm trước}}$.',
+        solution: `
+          <p><strong>a) Bảng thống kê lượng khí thải $\\text{CO}_2$ của Việt Nam (đơn vị: nghìn tấn):</strong></p>
+          <div class="overflow-x-auto"><table class="math-table">
+            <tr><th>Năm</th><td>1990</td><td>1995</td><td>2000</td><td>2005</td><td>2010</td><td>2015</td><td>2019</td></tr>
+            <tr><th>Lượng $\\text{CO}_2$</th><td>19 330</td><td>31 400</td><td>51 210</td><td>92 370</td><td>151 410</td><td>220 480</td><td>336 490</td></tr>
+          </table></div>
+          <p class="mt-2"><strong>b)</strong> • <strong>Xu thế:</strong> Lượng khí thải $\\text{CO}_2$ của Việt Nam <strong>tăng liên tục và tăng rất nhanh</strong> trong giai đoạn $1990\\text{--}2019$.</p>
+          <p>• Năm $2019$ tăng gấp so với năm $1990$ số lần là: $\\frac{336\\,490}{19\\,330} \\approx 17,4$ (lần).</p>
+        `
+      },
+      {
+        id: 'B12', code: 'B12', part: 'essay', partLabel: 'Dạng 6 • Bài 12: Biểu đồ hình quạt tròn – H.5.20 (0,50 đ)',
+        question: `Biểu đồ (Hình 5.20) cho biết cơ cấu GDP của Việt Nam năm $2021$:
+          <div class="mt-3 flex justify-center">
+            <svg viewBox="0 0 340 180" class="w-full max-w-md h-48 bg-white border border-slate-200 rounded-xl p-1">
+              <text x="170" y="16" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">Cơ cấu GDP Việt Nam năm 2021</text>
+              <!-- Hình quạt tròn tâm (96, 98), R = 64 -->
+              <!-- 12,36%: -90° đến -45.5° => (96,34) đến (140.9, 52.3) -->
+              <path d="M 96,98 L 96,34 A 64,64 0 0,1 140.9,52.3 Z" fill="#86efac" stroke="#1e293b" stroke-width="1"/>
+              <!-- 37,86%: -45.5° đến 90.8° => (140.9,52.3) đến (95.1,162) -->
+              <path d="M 96,98 L 140.9,52.3 A 64,64 0 0,1 95.1,162 Z" fill="#fde047" stroke="#1e293b" stroke-width="1"/>
+              <!-- 40,95%: 90.8° đến 238.2° => (95.1,162) đến (62.3,43.6) -->
+              <path d="M 96,98 L 95.1,162 A 64,64 0 0,1 62.3,43.6 Z" fill="#93c5fd" stroke="#1e293b" stroke-width="1"/>
+              <!-- 8,83%: 238.2° đến 270° => (62.3,43.6) đến (96,34) -->
+              <path d="M 96,98 L 62.3,43.6 A 64,64 0 0,1 96,34 Z" fill="#fca5a5" stroke="#1e293b" stroke-width="1"/>
+              <!-- Nhãn phần trăm trên quạt -->
+              <text x="115" y="61" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#0f172a">12,36%</text>
+              <text x="131" y="116" text-anchor="middle" font-size="9" font-weight="bold" fill="#0f172a">37,86%</text>
+              <text x="63" y="114" text-anchor="middle" font-size="9" font-weight="bold" fill="#0f172a">40,95%</text>
+              <text x="82" y="55" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#0f172a">8,83%</text>
+              <!-- Chú thích bên phải -->
+              <g font-size="8.5" fill="#1e293b">
+                <rect x="180" y="50" width="11" height="11" fill="#86efac" stroke="#334155" stroke-width="0.8"/>
+                <text x="196" y="59">Nông, lâm nghiệp và thuỷ sản</text>
+                <rect x="180" y="72" width="11" height="11" fill="#fde047" stroke="#334155" stroke-width="0.8"/>
+                <text x="196" y="81">Công nghiệp và xây dựng</text>
+                <rect x="180" y="94" width="11" height="11" fill="#93c5fd" stroke="#334155" stroke-width="0.8"/>
+                <text x="196" y="103">Dịch vụ</text>
+                <rect x="180" y="116" width="11" height="11" fill="#fca5a5" stroke="#334155" stroke-width="0.8"/>
+                <text x="196" y="125">Thuế sản phẩm trừ trợ cấp</text>
+              </g>
+              <text x="170" y="175" text-anchor="middle" font-size="7.5" font-style="italic" fill="#64748b">Hình 5.20 (Theo Tổng cục Thống kê)</text>
+            </svg>
+          </div>
+          <strong>a)</strong> Lĩnh vực nào đóng góp nhiều nhất vào GDP, với bao nhiêu phần trăm?<br/><strong>b)</strong> GDP Việt Nam năm $2021$ là $0,4$ nghìn tỉ đô la Mỹ. Lĩnh vực dịch vụ đóng góp bao nhiêu tỉ đô la Mỹ?`,
+        formulaTitle: 'Thống kê 8 – Đọc & tính toán từ biểu đồ hình quạt tròn',
+        formula: 'Giá trị thành phần $=$ Tổng giá trị $\\times$ Tỉ lệ phần trăm tương ứng.',
+        solution: `
+          <p><strong>a)</strong> Lĩnh vực đóng góp nhiều nhất vào GDP năm $2021$ là <strong>Dịch vụ</strong>, với tỉ lệ <strong>$40,95\\%$</strong>.</p>
+          <p class="mt-2"><strong>b)</strong> Đổi $0,4$ nghìn tỉ đô la Mỹ $= 400$ tỉ đô la Mỹ.</p>
+          <p>Lĩnh vực dịch vụ đóng góp vào GDP Việt Nam năm $2021$ là:</p>
+          <p>$$400 \\times 40,95\\% = 163,8\\text{ (tỉ đô la Mỹ)}$$</p>
+        `
+      }
+    ];
+
+    // ==================== QUẢN LÝ 2 PHẦN (A & B) ====================
+    const SECTIONS = {
+      A: {
+        name: 'Phần A: Trắc nghiệm',
+        navTitle: 'Phần A • Trắc nghiệm nhiều lựa chọn (22 câu: Câu 1–13, 15–22)',
+        questions: QUESTIONS_A
+      },
+      B: {
+        name: 'Phần B: Tự luận',
+        navTitle: 'Phần B • Tự luận (14 bài: Dạng 1–2 & Bài 1–12)',
+        questions: QUESTIONS_B
+      }
+    };
+
+    let currentSection = 'A';
+    let QUESTIONS = SECTIONS.A.questions;
+    let sectionStates = {
+      A: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} },
+      B: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} }
+    };
+
+    let currentIndex = 0;
+    let userAnswers = sectionStates.A.userAnswers;
+    let showAnswerMap = sectionStates.A.showAnswerMap;
+
+    function switchSection(sec) {
+      if (sec === currentSection) return;
+      sectionStates[currentSection].currentIndex = currentIndex;
+
+      currentSection = sec;
+      QUESTIONS = SECTIONS[sec].questions;
+      currentIndex = sectionStates[sec].currentIndex;
+      userAnswers = sectionStates[sec].userAnswers;
+      showAnswerMap = sectionStates[sec].showAnswerMap;
+
+      ['A', 'B'].forEach(s => {
+        const btn = document.getElementById(`sec-tab-${s}`);
+        if (s === sec) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      document.getElementById('header-subtitle').textContent = `Toán 8 • Đề cương ôn tập Cuối kì I (2026 – 2027) • ${SECTIONS[sec].name}`;
+      document.getElementById('nav-title').textContent = SECTIONS[sec].navTitle;
+
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function formatVN(num) {
+      return num.toFixed(2).replace('.', ',');
+    }
+
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // ==================== CHẤM ĐIỂM CHUẨN THÔNG TƯ 22 (3,0đ TN + 7,0đ TL) ====================
+    function getScoreA() {
+      let count = 0;
+      QUESTIONS_A.forEach(q => {
+        if (sectionStates.A.userAnswers[q.id] === q.correctIndex) count++;
+      });
+      return { count, score: (count / QUESTIONS_A.length) * 3.0 };
+    }
+
+    function getScoreB() {
+      let score = 0;
+      QUESTIONS_B.forEach(q => {
+        score += Number(sectionStates.B.userAnswers[q.id]) || 0;
+      });
+      return score;
+    }
+
+    function updateScoresUI() {
+      const a = getScoreA();
+      const bScore = getScoreB();
+      const total = a.score + bScore;
+
+      document.getElementById('header-total-score').textContent = formatVN(total);
+      document.getElementById('modal-total-score').textContent = formatVN(total);
+      document.getElementById('stat-a-count').textContent = `${a.count}/${QUESTIONS_A.length}`;
+      document.getElementById('stat-a-score').textContent = formatVN(a.score);
+      document.getElementById('stat-b-score').textContent = formatVN(bScore);
+
+      const rankEl = document.getElementById('modal-rank');
+      if (total >= 8) {
+        rankEl.textContent = 'Mức: Tốt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+      } else if (total >= 6.5) {
+        rankEl.textContent = 'Mức: Khá';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700';
+      } else if (total >= 5) {
+        rankEl.textContent = 'Mức: Đạt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700';
+      } else {
+        rankEl.textContent = 'Mức: Chưa đạt';
+        rankEl.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700';
+      }
+
+      renderNav();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('question-nav');
+      nav.innerHTML = QUESTIONS.map((q, idx) => {
+        const isCurrent = idx === currentIndex;
+        const ans = userAnswers[q.id];
+        const answered = ans !== undefined && ans !== null;
+        const revealed = !!showAnswerMap[q.id];
+
+        let cls = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100';
+        if (q.part === 'mcq' && revealed && answered) {
+          cls = ans === q.correctIndex
+            ? 'bg-emerald-50 border-emerald-400 text-emerald-700 font-bold'
+            : 'bg-rose-50 border-rose-400 text-rose-700 font-bold';
+        } else if (answered) {
+          cls = 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold';
+        }
+
+        if (isCurrent) {
+          cls += ' ring-2 ring-indigo-600 ring-offset-1';
+        }
+
+        return `
+          <button onclick="goQuestion(${idx})" class="h-9 rounded-lg border text-xs transition ${cls}">
+            ${q.code}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const revealed = !!showAnswerMap[q.id];
+      const letters = ['A', 'B', 'C', 'D'];
+      let bodyHtml = '';
+
+      if (q.part === 'mcq') {
+        const chosen = userAnswers[q.id];
+        bodyHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((opt, idx) => {
+              let cls = 'border-slate-200 hover:border-indigo-400 bg-white';
+              if (revealed) {
+                if (idx === q.correctIndex) cls = 'border-emerald-500 bg-emerald-50 font-semibold';
+                else if (chosen === idx) cls = 'border-rose-500 bg-rose-50';
+              } else if (chosen === idx) {
+                cls = 'border-indigo-600 bg-indigo-50/70 font-semibold';
+              }
+              return `
+                <button onclick="selectMCQ('${q.id}', ${idx})"
+                  class="text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${cls}">
+                  <span class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
+                    ${letters[idx]}
+                  </span>
+                  <span class="text-sm sm:text-base text-slate-800 pt-0.5">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        const selfScore = userAnswers[q.id] !== undefined ? userAnswers[q.id] : null;
+        const marks = [0, 0.25, 0.5];
+        bodyHtml = `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="text-xs font-semibold text-slate-600">Tự chấm điểm bài tự luận sau khi đối chiếu lời giải (tối đa 0,50 đ/bài):</div>
+            <div class="flex flex-wrap gap-2">
+              ${marks.map(m => `
+                <button onclick="selectEssay('${q.id}', ${m})"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${selfScore === m ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                  ${formatVN(m)} đ
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const answerHtml = revealed ? `
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <div class="rounded-xl bg-blue-50 border-l-4 border-blue-500 p-3.5 text-sm">
+            <div class="text-xs font-bold text-blue-800 uppercase mb-1">📌 Kiến thức trọng tâm (${q.formulaTitle})</div>
+            <div class="text-slate-800">${q.formula}</div>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 space-y-1.5 leading-relaxed">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-1">Đáp án & Lời giải chi tiết</div>
+            ${q.solution}
+          </div>
+        </div>
+      ` : '';
+
+      const card = document.getElementById('question-card');
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-block text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+            ${q.partLabel}
+          </span>
+        </div>
+
+        <div class="text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+          ${q.question}
+        </div>
+
+        ${bodyHtml}
+
+        <div class="pt-2 flex flex-wrap items-center gap-3">
+          <button onclick="toggleAnswer('${q.id}')"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold transition ${revealed ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'}">
+            ${revealed ? 'Ẩn đáp án' : 'Hiện đáp án'}
+          </button>
+        </div>
+
+        ${answerHtml}
+      `;
+
+      document.getElementById('nav-counter').textContent = `Câu ${currentIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next').disabled = currentIndex === QUESTIONS.length - 1;
+
+      renderNav();
+      renderMath(card);
+    }
+
+    function goQuestion(idx) {
+      if (idx < 0 || idx >= QUESTIONS.length) return;
+      currentIndex = idx;
+      renderQuestion();
+    }
+
+    function selectMCQ(id, optIdx) {
+      userAnswers[id] = optIdx;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function selectEssay(id, score) {
+      userAnswers[id] = score;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function toggleAnswer(id) {
+      showAnswerMap[id] = !showAnswerMap[id];
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function toggleScoreModal(show) {
+      const modal = document.getElementById('score-modal');
+      if (show) {
+        updateScoresUI();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function resetCurrentSection() {
+      sectionStates[currentSection] = { currentIndex: 0, userAnswers: {}, showAnswerMap: {} };
+      currentIndex = 0;
+      userAnswers = sectionStates[currentSection].userAnswers;
+      showAnswerMap = sectionStates[currentSection].showAnswerMap;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    function resetAllSections() {
+      sectionStates = {
+        A: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} },
+        B: { currentIndex: 0, userAnswers: {}, showAnswerMap: {} }
+      };
+      currentIndex = 0;
+      userAnswers = sectionStates[currentSection].userAnswers;
+      showAnswerMap = sectionStates[currentSection].showAnswerMap;
+      updateScoresUI();
+      renderQuestion();
+    }
+
+    window.onload = function () {
+      updateScoresUI();
+      renderQuestion();
+      setTimeout(() => renderMath(document.body), 250);
+    };
+  </script>
+</body>
+</html>
